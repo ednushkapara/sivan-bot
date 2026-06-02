@@ -258,7 +258,7 @@ def execute_tool(name: str, params: dict) -> dict:
                     suggestions = get_task_suggestions(lead_name)
                     return _not_found_response(lead_name, suggestions)
 
-                event_date = params["event_date"]
+                event_date = params.get("event_date") or lead.get("event_date") or ""
                 event_time = params.get("event_time", "")
                 location = params.get("location") or lead.get("location") or ""
                 final_price = params.get("final_price")

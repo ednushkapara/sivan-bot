@@ -435,7 +435,7 @@ TOOL_DEFINITIONS = [
                     "description": "מיקום האירוע"
                 }
             },
-            "required": ["lead_name", "event_date", "event_time"]
+            "required": ["lead_name"]
         }
     },
 
