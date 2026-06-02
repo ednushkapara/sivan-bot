@@ -29,6 +29,7 @@ def send_task_to_shimshon(
     scheduled_date: str = None,
     due_date: str = None,
     notes: str = None,
+    project: str = None,
 ) -> str:
     """
     Write a new task to Shimshon's Tasks DB with Project="סיוון".
@@ -40,7 +41,7 @@ def send_task_to_shimshon(
     notion = _get_client()
     properties = {
         "Name": {"title": [{"text": {"content": description}}]},
-        "Project": {"select": {"name": SIVAN_PROJECT_TAG}},
+        "Project": {"select": {"name": project or SIVAN_PROJECT_TAG}},
         "Status": {"select": {"name": "פתוח"}},
     }
     if scheduled_date:

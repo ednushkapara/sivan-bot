@@ -362,18 +362,23 @@ def create_music_event(
     location: str = None,
     client: str = None,
     revenue: float = None,
-    deposit_paid: str = None,
+    deposit_paid: str = "כן",
     contract_signed: str = None,
     final_payment_received: str = None,
+    event_status: str = "מאושר 📅",
     notes: str = None,
     lead_name: str = None,
 ) -> str:
-    """Create a Music Event page. Returns page_id."""
+    """Create a Music Event page. Returns page_id.
+    Defaults: deposit_paid='כן', event_status='מאושר 📅' (triggered by close_lead_won).
+    """
     notion = _get_client()
     props = {
         "Name": {"title": [{"text": {"content": name}}]},
         "Date": {"date": {"start": _parse_date(event_date) or event_date}},
         "Event Type": {"select": {"name": event_type}},
+        "Event Status": {"select": {"name": event_status}},
+        "Deposit Paid": {"select": {"name": deposit_paid}},
     }
     if performance_style:
         props["Performance Style"] = {"multi_select": [{"name": s} for s in performance_style]}
@@ -385,8 +390,6 @@ def create_music_event(
         props["Client"] = {"rich_text": _rich_text(client)}
     if revenue is not None:
         props["Revenue"] = {"number": float(revenue)}
-    if deposit_paid:
-        props["Deposit Paid"] = {"select": {"name": deposit_paid}}
     if contract_signed:
         props["Contract Signed"] = {"select": {"name": contract_signed}}
     if final_payment_received:

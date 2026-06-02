@@ -305,6 +305,50 @@ def add_sivan_to_shimshon_tasks(client, shimshon_tasks_db_id: str) -> bool:
         return False
 
 
+def update_music_events_db_schema(client, db_id: str) -> bool:
+    """Add new fields to existing Music Events DB. Skips already-existing ones."""
+    if not db_id:
+        print("⚠️  NOTION_MUSIC_EVENTS_DB not set — skipping schema update")
+        return False
+
+    new_props = {
+        "Event Status": {
+            "select": {"options": [{"name": "מאושר 📅"}, {"name": "בוצע 🎵"}]}
+        },
+        "Music Plan Confirmed": {
+            "select": {"options": [{"name": "כן"}, {"name": "לא"}]}
+        },
+        "Venue Sound Check": {
+            "select": {"options": [
+                {"name": "טרם נעשה"}, {"name": "נעשה"}, {"name": "לא נדרש"}
+            ]}
+        },
+        "DJ Coordination": {
+            "select": {"options": [
+                {"name": "אין דיג'יי"}, {"name": "טרם תואם"},
+                {"name": "בתהליך"}, {"name": "אושר"}
+            ]}
+        },
+        "DJ Contact": {"rich_text": {}},
+        "Venue Manager Contact": {"rich_text": {}},
+    }
+
+    try:
+        db = client.databases.retrieve(database_id=db_id)
+        existing = set(db.get("properties", {}).keys())
+        to_add = {k: v for k, v in new_props.items() if k not in existing}
+        if not to_add:
+            print("⚠️  All new Music Events fields already exist — skipping")
+            return True
+        client.databases.update(database_id=db_id, properties=to_add)
+        for field in to_add:
+            print(f"  ✅ Added: {field}")
+        return True
+    except Exception as e:
+        print(f"❌ Failed to update Music Events schema: {e}")
+        return False
+
+
 def create_conversation_log_db(client, parent_page_id: str, leads_db_id: str | None) -> str | None:
     title = "סיוון Conversation Log"
     existing = _find_existing_db(client, parent_page_id, title)
@@ -390,13 +434,23 @@ def main() -> int:
 
     print()
     print("=" * 50)
-    print("Step 3: Create סיוון Conversation Log DB")
+    print("Step 3: Update סיוון Music Events DB schema")
+    print("=" * 50)
+    music_events_db_id_raw = os.getenv("NOTION_MUSIC_EVENTS_DB", "").strip()
+    if music_events_db_id_raw:
+        update_music_events_db_schema(client, _clean_id(music_events_db_id_raw))
+    else:
+        print("⚠️  NOTION_MUSIC_EVENTS_DB not set — skipping")
+
+    print()
+    print("=" * 50)
+    print("Step 4: Create סיוון Conversation Log DB")
     print("=" * 50)
     conv_log_db_id = create_conversation_log_db(client, parent_page_id, leads_db_id)
 
     print()
     print("=" * 50)
-    print("Step 4: Add 'סיוון' to Shimshon Tasks DB")
+    print("Step 5: Add 'סיוון' to Shimshon Tasks DB")
     print("=" * 50)
     add_sivan_to_shimshon_tasks(client, shimshon_tasks_db_id)
 

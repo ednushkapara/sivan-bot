@@ -249,27 +249,87 @@ def execute_tool(name: str, params: dict) -> dict:
 
             case "close_lead_won":
                 from shimshon_bridge import send_task_to_shimshon
-                from notion_leads import _today_iso
+                from notion_leads import create_music_event, _today_iso
+                from datetime import datetime as _dt, timedelta as _td
+
                 lead_name = params["lead_name"]
                 lead = get_lead_by_name(lead_name)
                 if not lead:
                     suggestions = get_task_suggestions(lead_name)
                     return _not_found_response(lead_name, suggestions)
+
+                event_date = params["event_date"]
+                event_time = params.get("event_time", "")
+                location = params.get("location") or lead.get("location") or ""
+                final_price = params.get("final_price")
+
+                # 1. Close lead
                 update_lead_status(lead["id"], "סגור — זכינו ✅")
                 update_lead_fields(
                     lead["id"],
-                    final_price=params.get("final_price"),
-                    location=params.get("location"),
+                    final_price=final_price,
+                    location=location if location else None,
                     last_communication=_today_iso(),
                 )
-                event_date = params["event_date"]
-                event_time = params["event_time"]
-                location = params.get("location", "")
-                task_desc = f"תוסיף ליומן: {lead['name']} | {event_date} {event_time} | {location}".strip(" |")
-                send_task_to_shimshon(task_desc, scheduled_date=_today_iso())
+
+                # 2. Google Calendar — Phase 4, skip
+
+                # 3. Create Music Event
+                event_name = f"{lead.get('event_type') or 'אירוע'} — {lead_name}"
+                create_music_event(
+                    name=event_name,
+                    event_date=event_date,
+                    event_type=lead.get("event_type") or "אחר",
+                    performance_style=lead.get("performance_style") or [],
+                    music_style=lead.get("music_style") or [],
+                    location=location,
+                    client=lead_name,
+                    deposit_paid="כן",
+                    event_status="מאושר 📅",
+                    lead_name=lead_name,
+                )
+
+                # Calculate scheduled/due dates for shimshon tasks
+                today = _dt.now().date()
+                event_dt = _dt.strptime(event_date, "%Y-%m-%d").date()
+                days_until = (event_dt - today).days
+                due = (event_dt - _td(days=7)).strftime("%Y-%m-%d")
+                if days_until <= 30:
+                    scheduled = today.strftime("%Y-%m-%d")
+                else:
+                    scheduled = (event_dt - _td(days=30)).strftime("%Y-%m-%d")
+
+                # 4. Task: DJ coordination
+                send_task_to_shimshon(
+                    description=f"תיאום מוזיקה עם דיג'יי — אירוע של {lead_name}",
+                    scheduled_date=scheduled,
+                    due_date=due,
+                    project="עדן בוזוקי",
+                )
+
+                # 5. Task: Sound check
+                send_task_to_shimshon(
+                    description=f"תיאום ציוד סאונד עם מנהל/מפיק — אירוע של {lead_name}",
+                    scheduled_date=scheduled,
+                    due_date=due,
+                    project="עדן בוזוקי",
+                )
+
+                # 6. Task: Payment reminder (due only, no scheduled)
+                send_task_to_shimshon(
+                    description=f"תזכורת תשלום ל{lead_name}",
+                    due_date=due,
+                    project="עדן בוזוקי",
+                )
+
+                loc_str = f" | {location}" if location else ""
+                time_str = f" {event_time}" if event_time else ""
                 return {
                     "success": True,
-                    "message": f"עסקה נסגרה ✅ | {lead['name']} | {event_date} {event_time}",
+                    "message": (
+                        f"עסקה נסגרה ✅ | {lead_name} | {event_date}{time_str}{loc_str}\n"
+                        f"✅ Music Event נוצר | 3 משימות נשלחו לשמשון (DJ, סאונד, תשלום)"
+                    ),
                 }
 
             case "draft_customer_message":
