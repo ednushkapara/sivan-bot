@@ -432,23 +432,29 @@ def update_music_event(page_id: str, **kwargs) -> bool:
 
 
 def get_music_event_by_name(name: str) -> dict | None:
-    """Find a Music Event by name (fuzzy). Returns page dict or None."""
+    """Find a Music Event by event name or client name (fuzzy). Returns page dict or None."""
     notion = _get_client()
     res = notion.databases.query(database_id=DB_MUSIC_EVENTS)
     needle = name.lower().strip()
     best = None
     best_score = 0.0
     for page in res.get("results", []):
-        title_list = page["properties"].get("Name", {}).get("title", [])
+        props = page.get("properties", {})
+        title_list = props.get("Name", {}).get("title", [])
         page_title = title_list[0].get("plain_text", "") if title_list else ""
-        hay = page_title.lower().strip()
-        if needle == hay or needle in hay or hay in needle:
-            return {"id": page["id"], "name": page_title}
-        score = SequenceMatcher(None, needle, hay).ratio()
-        if score > best_score:
-            best_score = score
-            best = {"id": page["id"], "name": page_title}
-    return best if best_score >= 0.85 else None
+        client_text = _get_plain_text(props.get("Client", {}))
+        # Match against both event name and client name
+        for hay_raw in [page_title, client_text]:
+            hay = hay_raw.lower().strip()
+            if not hay:
+                continue
+            if needle == hay or needle in hay or hay in needle:
+                return {"id": page["id"], "name": page_title}
+            score = SequenceMatcher(None, needle, hay).ratio()
+            if score > best_score:
+                best_score = score
+                best = {"id": page["id"], "name": page_title}
+    return best if best_score >= 0.75 else None
 
 
 def log_conversation_entry(
