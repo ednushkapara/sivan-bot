@@ -300,7 +300,7 @@ TOOL_DEFINITIONS = [
         "input_schema": {
             "type": "object",
             "properties": {
-                "name": {"type": "string", "description": "שם האירוע"},
+                "name": {"type": "string", "description": "שם הלקוח או שם האירוע — המערכת תמצא לפי שניהם"},
                 "deposit_paid": {"type": "string", "description": "כן / לא / חלקי"},
                 "contract_signed": {"type": "string", "description": "כן / לא"},
                 "final_payment_received": {"type": "string", "description": "כן / לא / חלקי"}
