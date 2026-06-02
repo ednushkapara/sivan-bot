@@ -109,6 +109,7 @@ def execute_tool(name: str, params: dict) -> dict:
                     contact_phone=params.get("contact_phone"),
                     performance_style=params.get("performance_style"),
                     music_style=params.get("music_style"),
+                    lead_temperature=params.get("lead_temperature"),
                     notes=params.get("notes"),
                 )
                 return {

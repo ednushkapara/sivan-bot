@@ -273,6 +273,7 @@ def update_lead_fields(
     performance_style: list = None,
     music_style: list = None,
     budget: float = None,
+    lead_temperature: str = None,
     notes: str = None,
 ) -> bool:
     """Update one or more lead fields. Only non-None values are sent."""
@@ -306,6 +307,8 @@ def update_lead_fields(
         props["Performance Style"] = {"multi_select": [{"name": s} for s in performance_style]}
     if music_style is not None:
         props["Music Style"] = {"multi_select": [{"name": s} for s in music_style]}
+    if lead_temperature is not None:
+        props["Lead Temperature"] = {"select": {"name": lead_temperature}}
     if notes is not None:
         # append note to existing notes
         page = notion.pages.retrieve(page_id=page_id)

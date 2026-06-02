@@ -305,6 +305,36 @@ def add_sivan_to_shimshon_tasks(client, shimshon_tasks_db_id: str) -> bool:
         return False
 
 
+def update_leads_db_schema(client, db_id: str) -> bool:
+    """Add new fields to existing Leads DB."""
+    if not db_id:
+        print("⚠️  NOTION_LEADS_DB not set — skipping Leads schema update")
+        return False
+    new_props = {
+        "Lead Temperature": {
+            "select": {"options": [
+                {"name": "🔥 חם"},
+                {"name": "🌡️ פושר"},
+                {"name": "❄️ קר"},
+            ]}
+        },
+    }
+    try:
+        db = client.databases.retrieve(database_id=db_id)
+        existing = set(db.get("properties", {}).keys())
+        to_add = {k: v for k, v in new_props.items() if k not in existing}
+        if not to_add:
+            print("⚠️  All new Leads fields already exist — skipping")
+            return True
+        client.databases.update(database_id=db_id, properties=to_add)
+        for field in to_add:
+            print(f"  ✅ Added to Leads: {field}")
+        return True
+    except Exception as e:
+        print(f"❌ Failed to update Leads schema: {e}")
+        return False
+
+
 def update_music_events_db_schema(client, db_id: str) -> bool:
     """Add new fields to existing Music Events DB. Skips already-existing ones."""
     if not db_id:
@@ -434,7 +464,17 @@ def main() -> int:
 
     print()
     print("=" * 50)
-    print("Step 3: Update סיוון Music Events DB schema")
+    print("Step 3a: Update סיוון Leads DB schema")
+    print("=" * 50)
+    leads_db_id_raw = os.getenv("NOTION_LEADS_DB", "").strip()
+    if leads_db_id_raw:
+        update_leads_db_schema(client, _clean_id(leads_db_id_raw))
+    else:
+        print("⚠️  NOTION_LEADS_DB not set — skipping")
+
+    print()
+    print("=" * 50)
+    print("Step 3b: Update סיוון Music Events DB schema")
     print("=" * 50)
     music_events_db_id_raw = os.getenv("NOTION_MUSIC_EVENTS_DB", "").strip()
     if music_events_db_id_raw:

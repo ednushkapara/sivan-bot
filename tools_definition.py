@@ -204,6 +204,10 @@ TOOL_DEFINITIONS = [
                     "items": {"type": "string"},
                     "description": "סגנון מוזיקה (מחליף את הקיים)"
                 },
+                "lead_temperature": {
+                    "type": "string",
+                    "description": "טמפרטורת הליד — אחד מ: 🔥 חם | 🌡️ פושר | ❄️ קר"
+                },
                 "notes": {
                     "type": "string",
                     "description": "הערה להוספה לרשומת הלקוח (מתווספת לקיים)"
