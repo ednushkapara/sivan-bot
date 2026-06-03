@@ -273,7 +273,15 @@ def execute_tool(name: str, params: dict) -> dict:
                     last_communication=_today_iso(),
                 )
 
-                # 2. Google Calendar — Phase 4, skip
+                # 2. הוסף ביומן דרך שמשון
+                event_type_str = lead.get("event_type") or "אירוע"
+                calendar_desc = f"הוסף ליומן: {event_type_str} — {lead_name} | {event_date} {event_time or ''} | {location or ''}".strip()
+                send_task_to_shimshon(
+                    description=calendar_desc,
+                    scheduled_date=event_date,
+                    due_date=None,
+                    project="עדן בוזוקי",
+                )
 
                 # 3. Create Music Event
                 event_name = f"{lead.get('event_type') or 'אירוע'} — {lead_name}"
