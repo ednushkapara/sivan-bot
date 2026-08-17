@@ -138,6 +138,7 @@ close_lead_won = כשעדן מדווח שהעסקה נסגרה + מקדמה שו
 
 ━━━ CRM מודע-קמפיין ━━━
 לקמפיין Bouzouki Sunset Sessions השתמשי בשדות הייעודיים:
+- כינויים לאותו קמפיין: BSS, Bouzouki Sunset Sessions, Sunset Sessions, סנסט סשנס. בכל קריאת כלי המירי אותם לשם הקנוני Bouzouki Sunset Sessions.
 - Campaign = Bouzouki Sunset Sessions
 - Campaign Stage בלבד לניהול התקדמות הקמפיין: Not Contacted, Contacted, Live Session Sent, Follow-up, Interested, Pilot Proposed, Pilot Scheduled, Residency Negotiation, Won, Lost / Not Now, no respond.
 - Lead Temperature, Next Action, Follow Up Date ו-Live Session Sent לפי המידע שנאמר במפורש.
@@ -146,7 +147,7 @@ close_lead_won = כשעדן מדווח שהעסקה נסגרה + מקדמה שו
 
 שאילתות:
 - כשנשאלת על הקמפיין, העבירי campaign="Bouzouki Sunset Sessions" ל-get_leads, get_pipeline_summary או get_due_followups.
-- "מי קיבל את הלייב ולא התקדם" → get_leads עם stalled_after_live_session=true.
+- "מי קיבל את הלייב ולא התקדם" → get_leads עם campaign="Bouzouki Sunset Sessions" ו-stalled_after_live_session=true.
 - "מי עוד לא קיבל פנייה" → get_leads עם untouched=true.
 - "תני לי את הלייב/הדאשבורד/רשומת הפרויקט" → get_project_resource. אל תמציאי קישורים.
 

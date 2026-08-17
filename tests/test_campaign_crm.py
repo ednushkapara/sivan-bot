@@ -125,6 +125,79 @@ class CampaignCrmTests(unittest.TestCase):
         })
         self.assertEqual(result["url"], "https://app.notion.com/p/3b9759ba5d1081deba61c76400b3ebf4")
 
+    def test_pilot_update_maps_fields_without_legacy_status(self):
+        existing = {"id": "view-1", "name": "The View"}
+        with patch.object(notion_leads, "get_lead_by_name", return_value=existing), \
+             patch.object(notion_leads, "update_lead_fields") as update, \
+             patch.object(notion_leads, "update_lead_status") as legacy_update:
+            result = tools_executor.execute_tool("update_lead_fields", {
+                "name": "Patrick / The View",
+                "campaign_stage": "Pilot Scheduled",
+                "event_date": "2026-09-08",
+                "next_action": "Confirm pilot logistics",
+                "last_communication": "2026-08-17",
+                "notes": "Pilot agreed for September 8",
+            })
+        self.assertTrue(result["success"])
+        self.assertEqual(update.call_args.kwargs["campaign_stage"], "Pilot Scheduled")
+        self.assertEqual(update.call_args.kwargs["event_date"], "2026-09-08")
+        self.assertEqual(update.call_args.kwargs["next_action"], "Confirm pilot logistics")
+        self.assertNotIn("status", update.call_args.kwargs)
+        legacy_update.assert_not_called()
+
+    def test_ambiguous_lead_dispatch_never_writes(self):
+        with patch.object(notion_leads, "get_lead_by_name", return_value=None), \
+             patch.object(notion_leads, "get_task_suggestions", return_value=["Beach Club Haifa", "Beach Club Netanya"]), \
+             patch.object(notion_leads, "update_lead_fields") as update:
+            result = tools_executor.execute_tool("update_lead_fields", {
+                "name": "Beach Club", "next_action": "Call"
+            })
+        self.assertFalse(result["found"])
+        self.assertEqual(len(result["suggestions"]), 2)
+        update.assert_not_called()
+
+    def test_prompt_covers_campaign_aliases_and_ambiguous_dates(self):
+        with open("lead_brain.py", encoding="utf-8") as prompt_file:
+            prompt = prompt_file.read()
+        for alias in ["BSS", "Sunset Sessions", "סנסט סשנס"]:
+            self.assertIn(alias, prompt)
+        self.assertIn('campaign="Bouzouki Sunset Sessions" ו-stalled_after_live_session=true', prompt)
+        self.assertIn('"בשבוע הבא" אינו תאריך מדויק', prompt)
+
+    def test_schema_matches_live_campaign_stage_options(self):
+        tools = {tool["name"]: tool for tool in TOOL_DEFINITIONS}
+        options = tools["update_lead_fields"]["input_schema"]["properties"]["campaign_stage"]["enum"]
+        self.assertIn("Pilot Proposed", options)
+        self.assertIn("Pilot Scheduled", options)
+        self.assertIn("Live Session Sent", options)
+        self.assertIn("Residency Negotiation", options)
+        self.assertIn("Lost / Not Now", options)
+
+    def test_finns_history_read_returns_crm_context_without_invention(self):
+        finns = {
+            "id": "finns-1", "name": "Finns Bay", "contact_name": "Gal",
+            "campaign": ["Bouzouki Sunset Sessions"], "campaign_stage": "Live Session Sent",
+            "live_session_sent": True, "next_action": "Follow up with Gal",
+            "notes": "Daniela said she would speak with Gal internally.",
+        }
+        with patch.object(notion_leads, "get_lead_by_name", return_value=finns):
+            result = tools_executor.execute_tool("get_lead", {"name": "Finns Bay"})
+        self.assertTrue(result["found"])
+        self.assertEqual(result["lead"], finns)
+        self.assertNotIn("Gal replied", str(result))
+
+    def test_live_validation_runner_intercepts_writes(self):
+        with open("scripts/validate_campaign_e2e.py", encoding="utf-8") as runner_file:
+            runner = runner_file.read()
+        self.assertIn('"write_simulated": name not in READ_ONLY_TOOLS', runner)
+        self.assertIn("if name not in READ_ONLY_TOOLS:", runner)
+        self.assertIn("Notion was not changed", runner)
+        for scenario in [
+            "campaign_overview", "lead_history", "pilot_update", "live_session_stalled",
+            "hot_leads", "live_resource", "dashboard_resource", "ambiguous_date",
+        ]:
+            self.assertIn(scenario, runner)
+
 
 if __name__ == "__main__":
     unittest.main()
