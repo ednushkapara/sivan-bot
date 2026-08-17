@@ -163,6 +163,8 @@ class CampaignCrmTests(unittest.TestCase):
             self.assertIn(alias, prompt)
         self.assertIn('campaign="Bouzouki Sunset Sessions" ו-stalled_after_live_session=true', prompt)
         self.assertIn('"בשבוע הבא" אינו תאריך מדויק', prompt)
+        self.assertIn('name="The View"', prompt)
+        self.assertIn('לעולם לא עם name="פטריק"', prompt)
 
     def test_schema_matches_live_campaign_stage_options(self):
         tools = {tool["name"]: tool for tool in TOOL_DEFINITIONS}
