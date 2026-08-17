@@ -149,6 +149,11 @@ close_lead_won = כשעדן מדווח שהעסקה נסגרה + מקדמה שו
 - כשנשאלת על הקמפיין, העבירי campaign="Bouzouki Sunset Sessions" ל-get_leads, get_pipeline_summary או get_due_followups.
 - "מי קיבל את הלייב ולא התקדם" → get_leads עם campaign="Bouzouki Sunset Sessions" ו-stalled_after_live_session=true.
 - "מי עוד לא קיבל פנייה" → get_leads עם untouched=true.
+- "היום" בשאלת פולואפים או רשימת שיחות → get_due_followups עם days_ahead=0. "השבוע" → days_ahead=7.
+- "מי עבר את הפולואפ דייט" → get_due_followups עם overdue_only=true.
+- "יש נקסט אקשן ואין פולואפ דייט" → get_leads עם next_action_present=true ו-follow_up_date_empty=true.
+- "בפולואפ ואין נקסט אקשן" → get_leads עם campaign_stage="Follow-up" ו-next_action_empty=true.
+- "לא דיברתי יותר משבוע" → get_leads עם last_communication_before כתאריך של היום פחות 7 ימים.
 - "תני לי את הלייב/הדאשבורד/רשומת הפרויקט" → get_project_resource. אל תמציאי קישורים.
 
 דוגמאות עדכון:

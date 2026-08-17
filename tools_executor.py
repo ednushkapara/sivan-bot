@@ -76,6 +76,10 @@ def execute_tool(name: str, params: dict) -> dict:
                     live_session_sent=params.get("live_session_sent"),
                     stalled_after_live_session=params.get("stalled_after_live_session", False),
                     untouched=params.get("untouched", False),
+                    next_action_present=params.get("next_action_present", False),
+                    next_action_empty=params.get("next_action_empty", False),
+                    follow_up_date_empty=params.get("follow_up_date_empty", False),
+                    last_communication_before=params.get("last_communication_before"),
                     limit=params.get("limit", 100),
                 )
                 return {"leads": leads, "count": len(leads)}
@@ -151,6 +155,7 @@ def execute_tool(name: str, params: dict) -> dict:
                 leads = get_due_followups(
                     days_ahead=params.get("days_ahead", 3),
                     campaign=params.get("campaign"),
+                    overdue_only=params.get("overdue_only", False),
                 )
                 return {"leads": leads, "count": len(leads)}
 

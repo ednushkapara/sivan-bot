@@ -1,6 +1,7 @@
 import unittest
 import sys
 import types
+from datetime import datetime
 from unittest.mock import Mock, patch
 
 if "dotenv" not in sys.modules:
@@ -112,8 +113,36 @@ class CampaignCrmTests(unittest.TestCase):
             result = tools_executor.execute_tool(
                 "get_due_followups", {"campaign": "Bouzouki Sunset Sessions", "days_ahead": 3}
             )
-        query.assert_called_once_with(days_ahead=3, campaign="Bouzouki Sunset Sessions")
+        query.assert_called_once_with(
+            days_ahead=3, campaign="Bouzouki Sunset Sessions", overdue_only=False
+        )
         self.assertEqual(result, {"leads": [], "count": 0})
+
+    def test_daily_query_filters_are_applied_at_database_level(self):
+        notion = Mock()
+        notion.databases.query.return_value = {"results": [], "has_more": False}
+        with patch.object(notion_leads, "_get_client", return_value=notion):
+            notion_leads.get_leads(
+                campaign="Bouzouki Sunset Sessions",
+                next_action_present=True,
+                follow_up_date_empty=True,
+                last_communication_before="2026-08-11",
+            )
+        filters = notion.databases.query.call_args.kwargs["filter"]["and"]
+        self.assertIn({"property": "Next Action", "rich_text": {"is_not_empty": True}}, filters)
+        self.assertIn({"property": "Follow Up Date", "date": {"is_empty": True}}, filters)
+        self.assertIn(
+            {"property": "Last Communication", "date": {"before": "2026-08-11"}}, filters
+        )
+
+    def test_overdue_followups_exclude_today(self):
+        notion = Mock()
+        notion.databases.query.return_value = {"results": [], "has_more": False}
+        with patch.object(notion_leads, "_get_client", return_value=notion), \
+             patch.object(notion_leads, "_now_israel", return_value=datetime(2026, 8, 18)):
+            notion_leads.get_due_followups(overdue_only=True)
+        filters = notion.databases.query.call_args.kwargs["filter"]["and"]
+        self.assertIn({"property": "Follow Up Date", "date": {"before": "2026-08-18"}}, filters)
 
     def test_hot_and_stalled_prompts_map_to_filters(self):
         with patch.object(notion_leads, "get_leads", return_value=[]) as query:

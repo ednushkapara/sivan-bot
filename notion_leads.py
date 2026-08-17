@@ -227,6 +227,10 @@ def get_leads(
     live_session_sent: bool = None,
     stalled_after_live_session: bool = False,
     untouched: bool = False,
+    next_action_present: bool = False,
+    next_action_empty: bool = False,
+    follow_up_date_empty: bool = False,
+    last_communication_before: str = None,
     limit: int = 100,
 ) -> list:
     """Return leads with optional filters."""
@@ -255,6 +259,17 @@ def get_leads(
         ])
     if untouched:
         filters.append({"property": "Campaign Stage", "select": {"equals": "Not Contacted"}})
+    if next_action_present:
+        filters.append({"property": "Next Action", "rich_text": {"is_not_empty": True}})
+    if next_action_empty:
+        filters.append({"property": "Next Action", "rich_text": {"is_empty": True}})
+    if follow_up_date_empty:
+        filters.append({"property": "Follow Up Date", "date": {"is_empty": True}})
+    if last_communication_before:
+        filters.append({
+            "property": "Last Communication",
+            "date": {"before": _parse_date(last_communication_before)},
+        })
 
     safe_limit = max(1, min(int(limit or 100), 500))
     kwargs = {"database_id": DB_LEADS, "page_size": 100}
@@ -619,12 +634,18 @@ def get_lead_context_for_message(lead_name: str) -> dict:
     }
 
 
-def get_due_followups(days_ahead: int = 3, campaign: str = None) -> list:
+def get_due_followups(
+    days_ahead: int = 3,
+    campaign: str = None,
+    overdue_only: bool = False,
+) -> list:
     """Return open leads whose Follow Up Date is within the next N days (incl. overdue)."""
     notion = _get_client()
+    today = _now_israel().strftime("%Y-%m-%d")
     cutoff = (_now_israel() + timedelta(days=days_ahead)).strftime("%Y-%m-%d")
+    date_filter = {"before": today} if overdue_only else {"on_or_before": cutoff}
     filters = [
-                {"property": "Follow Up Date", "date": {"on_or_before": cutoff}},
+                {"property": "Follow Up Date", "date": date_filter},
                 {"property": "Follow Up Date", "date": {"is_not_empty": True}},
                 {"property": "Status", "select": {"does_not_equal": "סגור — זכינו ✅"}},
                 {"property": "Status", "select": {"does_not_equal": "סגור — הפסדנו ❌"}},

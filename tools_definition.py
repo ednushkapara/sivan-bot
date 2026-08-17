@@ -115,6 +115,10 @@ TOOL_DEFINITIONS = [
                 "live_session_sent": {"type": "boolean", "description": "סינון לפי שליחת Live Session"},
                 "stalled_after_live_session": {"type": "boolean", "description": "רק לידים שקיבלו Live Session ועדיין לא התקדמו"},
                 "untouched": {"type": "boolean", "description": "רק לידים שטרם נוצר איתם קשר"},
+                "next_action_present": {"type": "boolean", "description": "רק לידים שיש להם נקסט אקשן"},
+                "next_action_empty": {"type": "boolean", "description": "רק לידים שחסר להם נקסט אקשן"},
+                "follow_up_date_empty": {"type": "boolean", "description": "רק לידים שחסר להם פולואפ דייט"},
+                "last_communication_before": {"type": "string", "description": "תקשורת אחרונה לפני תאריך YYYY-MM-DD"},
                 "limit": {
                     "type": "integer",
                     "description": "מקסימום תוצאות (ברירת מחדל: 100)"
@@ -300,6 +304,7 @@ TOOL_DEFINITIONS = [
                     "description": "כמה ימים קדימה לבדוק (ברירת מחדל: 3)"
                 },
                 "campaign": {"type": "string", "description": "סינון פולואפים לפי קמפיין"}
+                ,"overdue_only": {"type": "boolean", "description": "רק פולואפים שתאריכם עבר; לא כולל היום"}
             },
             "required": []
         }
