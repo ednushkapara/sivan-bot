@@ -7,6 +7,7 @@ and reported as a simulated success, so this runner cannot mutate CRM data.
 import json
 import os
 import sys
+import argparse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +39,9 @@ SCENARIOS = [
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--scenario", choices=[name for name, _ in SCENARIOS])
+    args = parser.parse_args()
     if not os.getenv("ANTHROPIC_API_KEY"):
         print("ANTHROPIC_API_KEY is not configured; live E2E was not run.", file=sys.stderr)
         return 2
@@ -70,7 +74,8 @@ def main() -> int:
         return guarded_execute(name, params)
 
     tools_executor.execute_tool = scenario_aware_execute
-    for scenario, prompt in SCENARIOS:
+    selected_scenarios = [item for item in SCENARIOS if not args.scenario or item[0] == args.scenario]
+    for scenario, prompt in selected_scenarios:
         current_scenario = scenario
         calls.clear()
         response = lead_brain.get_response_with_tools(prompt, history=[], user_id=0)

@@ -167,6 +167,7 @@ class CampaignCrmTests(unittest.TestCase):
         self.assertIn('לעולם לא עם name="פטריק"', prompt)
         self.assertIn("עדכני Last Communication לתאריך היום", prompt)
         self.assertIn("ALAYA Poleg", prompt)
+        self.assertIn('אל תמירי אותו ל"היום", "אתמול" או "מחר"', prompt)
 
     def test_schema_matches_live_campaign_stage_options(self):
         tools = {tool["name"]: tool for tool in TOOL_DEFINITIONS}
@@ -196,6 +197,7 @@ class CampaignCrmTests(unittest.TestCase):
         self.assertIn('"write_simulated": name not in READ_ONLY_TOOLS', runner)
         self.assertIn("if name not in READ_ONLY_TOOLS:", runner)
         self.assertIn("Notion was not changed", runner)
+        self.assertIn('parser.add_argument("--scenario"', runner)
         for scenario in [
             "campaign_overview", "lead_history", "pilot_update", "live_session_stalled",
             "hot_leads", "live_resource", "dashboard_resource", "ambiguous_date",
