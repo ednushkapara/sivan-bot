@@ -73,6 +73,30 @@ def _parse_date(date_str: str) -> str | None:
     return s
 
 
+def _query_all(notion, **kwargs) -> list:
+    """Query a Notion database through every page without silent truncation."""
+    results = []
+    cursor = None
+    while True:
+        page_kwargs = dict(kwargs)
+        page_kwargs["page_size"] = min(int(page_kwargs.get("page_size", 100)), 100)
+        if cursor:
+            page_kwargs["start_cursor"] = cursor
+        response = notion.databases.query(**page_kwargs)
+        results.extend(response.get("results", []))
+        if not response.get("has_more"):
+            return results
+        cursor = response.get("next_cursor")
+        if not cursor:
+            return results
+
+
+def _normalize_lead_name(value: str) -> str:
+    value = (value or "").casefold().strip()
+    value = re.sub(r"[^\w\u0590-\u05ff]+", " ", value)
+    return re.sub(r"\s+", " ", value).strip()
+
+
 def _extract_lead(page: dict) -> dict:
     """Convert a Notion page to a clean lead dict."""
     props = page.get("properties", {})
@@ -111,6 +135,11 @@ def _extract_lead(page: dict) -> dict:
         "contact_email": props.get("Contact Email", {}).get("email"),
         "location": _get_plain_text(props.get("Location", {})),
         "source": sel("Source"),
+        "campaign": multi("Campaign"),
+        "campaign_stage": sel("Campaign Stage"),
+        "lead_temperature": sel("Lead Temperature"),
+        "next_action": _get_plain_text(props.get("Next Action", {})),
+        "live_session_sent": bool(props.get("Live Session Sent", {}).get("checkbox")),
         "notes": _get_plain_text(props.get("Notes", {})),
     }
 
@@ -129,6 +158,10 @@ def create_lead(
     location: str = None,
     source: str = None,
     notes: str = None,
+    campaign: list = None,
+    campaign_stage: str = None,
+    next_action: str = None,
+    live_session_sent: bool = None,
 ) -> str:
     """Create a new lead. Returns page_id."""
     notion = _get_client()
@@ -158,6 +191,14 @@ def create_lead(
         props["Source"] = {"select": {"name": source}}
     if notes:
         props["Notes"] = {"rich_text": _rich_text(notes)}
+    if campaign:
+        props["Campaign"] = {"multi_select": [{"name": value} for value in campaign]}
+    if campaign_stage:
+        props["Campaign Stage"] = {"select": {"name": campaign_stage}}
+    if next_action:
+        props["Next Action"] = {"rich_text": _rich_text(next_action)}
+    if live_session_sent is not None:
+        props["Live Session Sent"] = {"checkbox": bool(live_session_sent)}
 
     page = notion.pages.create(
         parent={"database_id": DB_LEADS},
@@ -175,7 +216,13 @@ def get_leads(
     event_type: str = None,
     from_date: str = None,
     to_date: str = None,
-    limit: int = 20,
+    campaign: str = None,
+    campaign_stage: str = None,
+    lead_temperature: str = None,
+    live_session_sent: bool = None,
+    stalled_after_live_session: bool = False,
+    untouched: bool = False,
+    limit: int = 100,
 ) -> list:
     """Return leads with optional filters."""
     notion = _get_client()
@@ -188,46 +235,69 @@ def get_leads(
         filters.append({"property": "Event Date", "date": {"on_or_after": _parse_date(from_date)}})
     if to_date:
         filters.append({"property": "Event Date", "date": {"on_or_before": _parse_date(to_date)}})
+    if campaign:
+        filters.append({"property": "Campaign", "multi_select": {"contains": campaign}})
+    if campaign_stage:
+        filters.append({"property": "Campaign Stage", "select": {"equals": campaign_stage}})
+    if lead_temperature:
+        filters.append({"property": "Lead Temperature", "select": {"equals": lead_temperature}})
+    if live_session_sent is not None:
+        filters.append({"property": "Live Session Sent", "checkbox": {"equals": bool(live_session_sent)}})
+    if stalled_after_live_session:
+        filters.extend([
+            {"property": "Live Session Sent", "checkbox": {"equals": True}},
+            {"property": "Campaign Stage", "select": {"equals": "Live Session Sent"}},
+        ])
+    if untouched:
+        filters.append({"property": "Campaign Stage", "select": {"equals": "Not Contacted"}})
 
-    kwargs = {"database_id": DB_LEADS, "page_size": min(limit, 100)}
+    safe_limit = max(1, min(int(limit or 100), 500))
+    kwargs = {"database_id": DB_LEADS, "page_size": 100}
     if len(filters) == 1:
         kwargs["filter"] = filters[0]
     elif len(filters) > 1:
         kwargs["filter"] = {"and": filters}
 
-    res = notion.databases.query(**kwargs)
-    return [_extract_lead(p) for p in res.get("results", [])[:limit]]
+    pages = _query_all(notion, **kwargs)
+    return [_extract_lead(page) for page in pages[:safe_limit]]
 
 
 def get_lead_by_name(name: str) -> dict | None:
-    """Find a lead by name (exact first, then fuzzy). Returns lead dict or None."""
+    """Resolve a lead conservatively: exact, one unique alias, then strong fuzzy."""
     notion = _get_client()
-    res = notion.databases.query(database_id=DB_LEADS)
-    needle = name.lower().strip()
-    best = None
-    best_score = 0.0
-    for page in res.get("results", []):
+    pages = _query_all(notion, database_id=DB_LEADS)
+    needle = _normalize_lead_name(name)
+    candidates = []
+    scored = []
+    for page in pages:
         title_list = page["properties"].get("Name", {}).get("title", [])
         page_title = title_list[0].get("plain_text", "") if title_list else ""
-        hay = page_title.lower().strip()
-        if needle == hay or needle in hay or hay in needle:
+        hay = _normalize_lead_name(page_title)
+        if needle == hay:
             return _extract_lead(page)
+        if needle and (needle in hay or hay in needle):
+            candidates.append(page)
         score = SequenceMatcher(None, needle, hay).ratio()
-        if score > best_score:
-            best_score = score
-            best = page
-    if best and best_score >= 0.85:
-        return _extract_lead(best)
+        scored.append((score, page))
+    if len(candidates) == 1:
+        return _extract_lead(candidates[0])
+    if len(candidates) > 1:
+        return None
+    scored.sort(key=lambda item: item[0], reverse=True)
+    if scored and scored[0][0] >= 0.88:
+        runner_up = scored[1][0] if len(scored) > 1 else 0.0
+        if scored[0][0] - runner_up >= 0.08:
+            return _extract_lead(scored[0][1])
     return None
 
 
 def get_task_suggestions(query: str, top_n: int = 3) -> list:
     """Return up to top_n lead names ranked by similarity. Only open leads."""
     notion = _get_client()
-    res = notion.databases.query(database_id=DB_LEADS)
+    pages = _query_all(notion, database_id=DB_LEADS)
     needle = query.lower().strip()
     scored = []
-    for page in res.get("results", []):
+    for page in pages:
         props = page.get("properties", {})
         status = (props.get("Status", {}).get("select") or {}).get("name", "")
         if status in CLOSED_STATUSES:
@@ -275,6 +345,10 @@ def update_lead_fields(
     budget: float = None,
     lead_temperature: str = None,
     notes: str = None,
+    campaign: list = None,
+    campaign_stage: str = None,
+    next_action: str = None,
+    live_session_sent: bool = None,
 ) -> bool:
     """Update one or more lead fields. Only non-None values are sent."""
     notion = _get_client()
@@ -309,6 +383,14 @@ def update_lead_fields(
         props["Music Style"] = {"multi_select": [{"name": s} for s in music_style]}
     if lead_temperature is not None:
         props["Lead Temperature"] = {"select": {"name": lead_temperature}}
+    if campaign is not None:
+        props["Campaign"] = {"multi_select": [{"name": value} for value in campaign]}
+    if campaign_stage is not None:
+        props["Campaign Stage"] = {"select": {"name": campaign_stage}}
+    if next_action is not None:
+        props["Next Action"] = {"rich_text": _rich_text(next_action)}
+    if live_session_sent is not None:
+        props["Live Session Sent"] = {"checkbox": bool(live_session_sent)}
     if notes is not None:
         # append note to existing notes
         page = notion.pages.retrieve(page_id=page_id)
@@ -338,21 +420,27 @@ def add_lead_note(page_id: str, note: str) -> bool:
 
 # ─── S9: pipeline + followups ─────────────────────────────────────────────────
 
-def get_pipeline_summary() -> dict:
-    """Return lead counts grouped by Status + total proposed/final values."""
+def get_pipeline_summary(campaign: str = None) -> dict:
+    """Return pipeline counts; campaign summaries group by Campaign Stage."""
     notion = _get_client()
-    res = notion.databases.query(database_id=DB_LEADS)
+    kwargs = {"database_id": DB_LEADS}
+    if campaign:
+        kwargs["filter"] = {"property": "Campaign", "multi_select": {"contains": campaign}}
+    pages = _query_all(notion, **kwargs)
     summary: dict = {}
     total_proposed = 0.0
     total_final = 0.0
-    for page in res.get("results", []):
+    for page in pages:
         props = page.get("properties", {})
-        status = (props.get("Status", {}).get("select") or {}).get("name", "לא ידוע")
+        field = "Campaign Stage" if campaign else "Status"
+        status = (props.get(field, {}).get("select") or {}).get("name", "לא ידוע")
         summary[status] = summary.get(status, 0) + 1
         total_proposed += props.get("Proposed Price", {}).get("number") or 0
         total_final += props.get("Final Price", {}).get("number") or 0
     summary["_total_proposed"] = total_proposed
     summary["_total_final"] = total_final
+    summary["_campaign"] = campaign
+    summary["_count"] = len(pages)
     return summary
 
 
@@ -525,20 +613,22 @@ def get_lead_context_for_message(lead_name: str) -> dict:
     }
 
 
-def get_due_followups(days_ahead: int = 3) -> list:
+def get_due_followups(days_ahead: int = 3, campaign: str = None) -> list:
     """Return open leads whose Follow Up Date is within the next N days (incl. overdue)."""
     notion = _get_client()
     cutoff = (_now_israel() + timedelta(days=days_ahead)).strftime("%Y-%m-%d")
-    res = notion.databases.query(
-        database_id=DB_LEADS,
-        filter={
-            "and": [
+    filters = [
                 {"property": "Follow Up Date", "date": {"on_or_before": cutoff}},
                 {"property": "Follow Up Date", "date": {"is_not_empty": True}},
                 {"property": "Status", "select": {"does_not_equal": "סגור — זכינו ✅"}},
                 {"property": "Status", "select": {"does_not_equal": "סגור — הפסדנו ❌"}},
                 {"property": "Status", "select": {"does_not_equal": "אירוע בוצע 🎵"}},
-            ]
-        },
+    ]
+    if campaign:
+        filters.append({"property": "Campaign", "multi_select": {"contains": campaign}})
+    pages = _query_all(
+        notion,
+        database_id=DB_LEADS,
+        filter={"and": filters},
     )
-    return [_extract_lead(p) for p in res.get("results", [])]
+    return [_extract_lead(page) for page in pages]

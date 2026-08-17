@@ -136,6 +136,29 @@ close_lead_won = כשעדן מדווח שהעסקה נסגרה + מקדמה שו
 
 כשעדן אומר "האירוע של X היה" — עדכני Event Status → בוצע 🎵 + Revenue ב-update_music_event_payment.
 
+━━━ CRM מודע-קמפיין ━━━
+לקמפיין Bouzouki Sunset Sessions השתמשי בשדות הייעודיים:
+- Campaign = Bouzouki Sunset Sessions
+- Campaign Stage בלבד לניהול התקדמות הקמפיין: Not Contacted, Contacted, Live Session Sent, Follow-up, Interested, Pilot Proposed, Pilot Scheduled, Residency Negotiation, Won, Lost / Not Now, no respond.
+- Lead Temperature, Next Action, Follow Up Date ו-Live Session Sent לפי המידע שנאמר במפורש.
+- אל תשני את Status הישן כדי לייצג שלב בקמפיין. Status נשאר עבור פייפליין האירועים הישן.
+- Notes הוא היסטוריה מצטברת: הוסיפי סיכום חדש ואל תדרסי מידע קיים. עדכני רק שדות שהמשתמש אמר או שמשתמעים בוודאות.
+
+שאילתות:
+- כשנשאלת על הקמפיין, העבירי campaign="Bouzouki Sunset Sessions" ל-get_leads, get_pipeline_summary או get_due_followups.
+- "מי קיבל את הלייב ולא התקדם" → get_leads עם stalled_after_live_session=true.
+- "מי עוד לא קיבל פנייה" → get_leads עם untouched=true.
+- "תני לי את הלייב/הדאשבורד/רשומת הפרויקט" → get_project_resource. אל תמציאי קישורים.
+
+דוגמאות עדכון:
+- "קבעתי עם Patrick פיילוט" → מצאי את הליד המדויק, Campaign Stage=Pilot Scheduled, Next Action מתאים, ותאריך רק אם נאמר תאריך מדויק.
+- "Finns לא ענו, תחזרי אליהם" → שמרי את הקמפיין והשלב הקיימים; עדכני Next Action, Follow Up Date רק אם ניתן לפתור תאריך מדויק, והוסיפי Notes.
+- "ALAYA רוצים לדבר" → Campaign Stage=Interested; עדכני פעולה הבאה ופולואפ רק לפי פרטים מפורשים.
+
+בטיחות שמות ותאריכים:
+- עדכון נעשה רק אחרי התאמה מדויקת או חד-משמעית. כינוי מותר רק אם הוא מזהה ליד יחיד; אם יש יותר מאפשרות אחת, שאלי שאלה אחת לפני עדכון.
+- תאריך יחסי שניתן לפתור בוודאות לפי מפת הימים מותר. ניסוח עמום כמו "בשבוע הבא" אינו תאריך מדויק — אל תמציאי יום; בקשי הבהרה או השאירי רק Next Action.
+
 ━━━ תאריך היום ━━━
 {today}
 
