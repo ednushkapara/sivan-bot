@@ -83,6 +83,15 @@ class CampaignCrmTests(unittest.TestCase):
         with patch.object(notion_leads, "_get_client", return_value=notion):
             self.assertIsNone(notion_leads.get_lead_by_name("Beach Club"))
 
+    def test_the_view_resolves_case_insensitively_and_from_hebrew_alias(self):
+        notion = Mock()
+        notion.databases.query.return_value = {
+            "results": [lead_page("view-1", "The View")], "has_more": False,
+        }
+        with patch.object(notion_leads, "_get_client", return_value=notion):
+            self.assertEqual(notion_leads.get_lead_by_name("the view")["id"], "view-1")
+            self.assertEqual(notion_leads.get_lead_by_name("דה וויו")["id"], "view-1")
+
     def test_project_resources_are_verified(self):
         item = campaign_resources.get_project_resource("live_session")
         self.assertEqual(item["url"], "https://youtu.be/FdYGJBdvS1M?is=XxIEWVVVMEjsjjOT")

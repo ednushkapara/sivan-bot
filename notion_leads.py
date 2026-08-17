@@ -97,6 +97,11 @@ def _normalize_lead_name(value: str) -> str:
     return re.sub(r"\s+", " ", value).strip()
 
 
+LEAD_NAME_ALIASES = {
+    "דה וויו": "the view",
+}
+
+
 def _extract_lead(page: dict) -> dict:
     """Convert a Notion page to a clean lead dict."""
     props = page.get("properties", {})
@@ -267,6 +272,7 @@ def get_lead_by_name(name: str) -> dict | None:
     notion = _get_client()
     pages = _query_all(notion, database_id=DB_LEADS)
     needle = _normalize_lead_name(name)
+    needle = LEAD_NAME_ALIASES.get(needle, needle)
     candidates = []
     scored = []
     for page in pages:
