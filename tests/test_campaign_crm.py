@@ -207,6 +207,10 @@ class CampaignCrmTests(unittest.TestCase):
         self.assertIn("if name not in READ_ONLY_TOOLS:", runner)
         self.assertIn("Notion was not changed", runner)
         self.assertIn('parser.add_argument("--scenario"', runner)
+        self.assertIn('parser.add_argument("--group"', runner)
+        self.assertIn('"status": "PASS" if not failures else "FAIL"', runner)
+        for group in ["core", "resources", "aliases", "reads", "writes", "safety"]:
+            self.assertIn(f'"{group}"', runner)
         for scenario in [
             "campaign_overview", "lead_history", "pilot_update", "live_session_stalled",
             "hot_leads", "live_resource", "dashboard_resource", "ambiguous_date",
