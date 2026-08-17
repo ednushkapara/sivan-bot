@@ -33,6 +33,7 @@ SCENARIOS = [
     ("live_resource", "שלחי לי את הלייב סשן."),
     ("dashboard_resource", "פתחי לי את הדאשבורד של הסנסט סשנס."),
     ("ambiguous_date", "ALAYA רוצים לדבר בשבוע הבא."),
+    ("ambiguous_lead", "עדכני את Beach Club שצריך לחזור אליו מחר."),
 ]
 
 
@@ -56,7 +57,21 @@ def main() -> int:
         return original_execute(name, params)
 
     tools_executor.execute_tool = guarded_execute
+    current_scenario = None
+
+    def scenario_aware_execute(name, params):
+        if current_scenario == "ambiguous_lead" and name == "get_lead":
+            calls.append({"tool": name, "arguments": params, "write_simulated": False})
+            return {
+                "found": False,
+                "suggestions": ["Beach Club Haifa", "Beach Club Netanya"],
+                "message": "השם Beach Club אינו חד-משמעי. יש לבקש הבהרה לפני עדכון.",
+            }
+        return guarded_execute(name, params)
+
+    tools_executor.execute_tool = scenario_aware_execute
     for scenario, prompt in SCENARIOS:
+        current_scenario = scenario
         calls.clear()
         response = lead_brain.get_response_with_tools(prompt, history=[], user_id=0)
         print(json.dumps({

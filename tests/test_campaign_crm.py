@@ -165,6 +165,8 @@ class CampaignCrmTests(unittest.TestCase):
         self.assertIn('"בשבוע הבא" אינו תאריך מדויק', prompt)
         self.assertIn('name="The View"', prompt)
         self.assertIn('לעולם לא עם name="פטריק"', prompt)
+        self.assertIn("עדכני Last Communication לתאריך היום", prompt)
+        self.assertIn("ALAYA Poleg", prompt)
 
     def test_schema_matches_live_campaign_stage_options(self):
         tools = {tool["name"]: tool for tool in TOOL_DEFINITIONS}
@@ -197,6 +199,7 @@ class CampaignCrmTests(unittest.TestCase):
         for scenario in [
             "campaign_overview", "lead_history", "pilot_update", "live_session_stalled",
             "hot_leads", "live_resource", "dashboard_resource", "ambiguous_date",
+            "ambiguous_lead",
         ]:
             self.assertIn(scenario, runner)
 
