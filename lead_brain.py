@@ -153,7 +153,8 @@ close_lead_won = כשעדן מדווח שהעסקה נסגרה + מקדמה שו
 - "מי עבר את הפולואפ דייט" → get_due_followups עם overdue_only=true.
 - "יש נקסט אקשן ואין פולואפ דייט" → get_leads עם next_action_present=true ו-follow_up_date_empty=true.
 - "בפולואפ ואין נקסט אקשן" → get_leads עם campaign_stage="Follow-up" ו-next_action_empty=true.
-- "לא דיברתי יותר משבוע" → get_leads עם last_communication_before כתאריך של היום פחות 7 ימים.
+- "לא דיברתי יותר משבוע" → get_leads עם last_communication_empty_or_before כתאריך של היום פחות 7 ימים, כדי לכלול גם לידים שמעולם לא תועדה איתם תקשורת.
+- אם השאלה אומרת "בקמפיין", "בסנסט סשנס" או "BSS", חובה להעביר campaign="Bouzouki Sunset Sessions" גם כאשר יש פילטרים נוספים.
 - "תני לי את הלייב/הדאשבורד/רשומת הפרויקט" → get_project_resource. אל תמציאי קישורים.
 
 דוגמאות עדכון:

@@ -119,6 +119,7 @@ TOOL_DEFINITIONS = [
                 "next_action_empty": {"type": "boolean", "description": "רק לידים שחסר להם נקסט אקשן"},
                 "follow_up_date_empty": {"type": "boolean", "description": "רק לידים שחסר להם פולואפ דייט"},
                 "last_communication_before": {"type": "string", "description": "תקשורת אחרונה לפני תאריך YYYY-MM-DD"},
+                "last_communication_empty_or_before": {"type": "string", "description": "תקשורת אחרונה לפני YYYY-MM-DD, כולל לידים שאין להם תאריך תקשורת"},
                 "limit": {
                     "type": "integer",
                     "description": "מקסימום תוצאות (ברירת מחדל: 100)"

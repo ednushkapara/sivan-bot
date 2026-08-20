@@ -80,6 +80,7 @@ def execute_tool(name: str, params: dict) -> dict:
                     next_action_empty=params.get("next_action_empty", False),
                     follow_up_date_empty=params.get("follow_up_date_empty", False),
                     last_communication_before=params.get("last_communication_before"),
+                    last_communication_empty_or_before=params.get("last_communication_empty_or_before"),
                     limit=params.get("limit", 100),
                 )
                 return {"leads": leads, "count": len(leads)}

@@ -231,6 +231,7 @@ def get_leads(
     next_action_empty: bool = False,
     follow_up_date_empty: bool = False,
     last_communication_before: str = None,
+    last_communication_empty_or_before: str = None,
     limit: int = 100,
 ) -> list:
     """Return leads with optional filters."""
@@ -270,6 +271,12 @@ def get_leads(
             "property": "Last Communication",
             "date": {"before": _parse_date(last_communication_before)},
         })
+    if last_communication_empty_or_before:
+        cutoff = _parse_date(last_communication_empty_or_before)
+        filters.append({"or": [
+            {"property": "Last Communication", "date": {"before": cutoff}},
+            {"property": "Last Communication", "date": {"is_empty": True}},
+        ]})
 
     safe_limit = max(1, min(int(limit or 100), 500))
     kwargs = {"database_id": DB_LEADS, "page_size": 100}

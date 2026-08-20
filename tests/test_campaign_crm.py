@@ -144,6 +144,19 @@ class CampaignCrmTests(unittest.TestCase):
         filters = notion.databases.query.call_args.kwargs["filter"]["and"]
         self.assertIn({"property": "Follow Up Date", "date": {"before": "2026-08-18"}}, filters)
 
+    def test_stale_communication_filter_includes_missing_dates(self):
+        notion = Mock()
+        notion.databases.query.return_value = {"results": [], "has_more": False}
+        with patch.object(notion_leads, "_get_client", return_value=notion):
+            notion_leads.get_leads(last_communication_empty_or_before="2026-08-13")
+        filters = notion.databases.query.call_args.kwargs["filter"]["or"]
+        self.assertIn(
+            {"property": "Last Communication", "date": {"before": "2026-08-13"}}, filters
+        )
+        self.assertIn(
+            {"property": "Last Communication", "date": {"is_empty": True}}, filters
+        )
+
     def test_hot_and_stalled_prompts_map_to_filters(self):
         with patch.object(notion_leads, "get_leads", return_value=[]) as query:
             tools_executor.execute_tool("get_leads", {
