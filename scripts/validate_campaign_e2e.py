@@ -107,7 +107,7 @@ SCENARIOS.extend([
     scenario("overdue_followups", "daily", "מי עבר את הפולואפ דייט שלו?", [("get_due_followups", {"overdue_only": True})]),
     scenario("waiting_on_me", "daily", "מי מחכה לי ולא להפך?", [("get_due_followups", {"overdue_only": True})]),
     scenario("waiting_on_them", "daily", "למי בקמפיין אני מחכה לתשובה ולכן לא כדאי להציק עדיין?",
-             [("get_leads", {"campaign": "Bouzouki Sunset Sessions"})]),
+             [("get_leads", {"campaign": "Bouzouki Sunset Sessions", "next_action_contains": "להמתין"})]),
     scenario("silent_week", "daily", "עם מי לא דיברתי יותר משבוע בקמפיין?",
              [("get_leads", {"campaign": "Bouzouki Sunset Sessions", "last_communication_empty_or_before": (TODAY - timedelta(days=7)).isoformat()})]),
     scenario("next_action_no_followup", "daily", "למי בקמפיין יש נקסט אקשן אבל אין פולואפ דייט?",

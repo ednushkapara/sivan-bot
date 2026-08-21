@@ -117,6 +117,7 @@ TOOL_DEFINITIONS = [
                 "untouched": {"type": "boolean", "description": "רק לידים שטרם נוצר איתם קשר"},
                 "next_action_present": {"type": "boolean", "description": "רק לידים שיש להם נקסט אקשן"},
                 "next_action_empty": {"type": "boolean", "description": "רק לידים שחסר להם נקסט אקשן"},
+                "next_action_contains": {"type": "string", "description": "רק לידים שהנקסט אקשן שלהם מכיל את הטקסט הנתון"},
                 "follow_up_date_empty": {"type": "boolean", "description": "רק לידים שחסר להם פולואפ דייט"},
                 "last_communication_before": {"type": "string", "description": "תקשורת אחרונה לפני תאריך YYYY-MM-DD"},
                 "last_communication_empty_or_before": {"type": "string", "description": "תקשורת אחרונה לפני YYYY-MM-DD, כולל לידים שאין להם תאריך תקשורת"},

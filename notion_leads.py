@@ -229,6 +229,7 @@ def get_leads(
     untouched: bool = False,
     next_action_present: bool = False,
     next_action_empty: bool = False,
+    next_action_contains: str = None,
     follow_up_date_empty: bool = False,
     last_communication_before: str = None,
     last_communication_empty_or_before: str = None,
@@ -264,6 +265,8 @@ def get_leads(
         filters.append({"property": "Next Action", "rich_text": {"is_not_empty": True}})
     if next_action_empty:
         filters.append({"property": "Next Action", "rich_text": {"is_empty": True}})
+    if next_action_contains:
+        filters.append({"property": "Next Action", "rich_text": {"contains": next_action_contains}})
     if follow_up_date_empty:
         filters.append({"property": "Follow Up Date", "date": {"is_empty": True}})
     if last_communication_before:

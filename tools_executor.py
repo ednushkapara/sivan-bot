@@ -78,6 +78,7 @@ def execute_tool(name: str, params: dict) -> dict:
                     untouched=params.get("untouched", False),
                     next_action_present=params.get("next_action_present", False),
                     next_action_empty=params.get("next_action_empty", False),
+                    next_action_contains=params.get("next_action_contains"),
                     follow_up_date_empty=params.get("follow_up_date_empty", False),
                     last_communication_before=params.get("last_communication_before"),
                     last_communication_empty_or_before=params.get("last_communication_empty_or_before"),

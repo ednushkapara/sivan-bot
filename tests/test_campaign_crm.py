@@ -157,6 +157,18 @@ class CampaignCrmTests(unittest.TestCase):
             {"property": "Last Communication", "date": {"is_empty": True}}, filters
         )
 
+    def test_next_action_text_filter_is_applied_at_database_level(self):
+        notion = Mock()
+        notion.databases.query.return_value = {"results": [], "has_more": False}
+        with patch.object(notion_leads, "_get_client", return_value=notion):
+            notion_leads.get_leads(
+                campaign="Bouzouki Sunset Sessions", next_action_contains="להמתין"
+            )
+        filters = notion.databases.query.call_args.kwargs["filter"]["and"]
+        self.assertIn(
+            {"property": "Next Action", "rich_text": {"contains": "להמתין"}}, filters
+        )
+
     def test_hot_and_stalled_prompts_map_to_filters(self):
         with patch.object(notion_leads, "get_leads", return_value=[]) as query:
             tools_executor.execute_tool("get_leads", {
@@ -219,9 +231,8 @@ class CampaignCrmTests(unittest.TestCase):
         with open("lead_brain.py", encoding="utf-8") as prompt_file:
             prompt = prompt_file.read()
         self.assertIn("נוסח קצר ומוכן להעתקה", prompt)
-        self.assertIn("אל תכללי את הליד", prompt)
         self.assertIn("מי מחכה לי ולא להפך", prompt)
-        self.assertIn("ה-Next Action הנוכחי הוא מקור האמת", prompt)
+        self.assertIn('next_action_contains="להמתין"', prompt)
         self.assertIn("רשימת ניקוי נתונים/בירור סטטוס", prompt)
         self.assertIn("העדיפי להציג את התאריך המדויק", prompt)
         self.assertIn('name="The View"', prompt)
