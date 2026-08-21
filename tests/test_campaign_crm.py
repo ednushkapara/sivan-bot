@@ -219,8 +219,11 @@ class CampaignCrmTests(unittest.TestCase):
         with open("lead_brain.py", encoding="utf-8") as prompt_file:
             prompt = prompt_file.read()
         self.assertIn("נוסח קצר ומוכן להעתקה", prompt)
-        self.assertIn("אל תכללי אותם בתשובה", prompt)
+        self.assertIn("אל תכללי את הליד", prompt)
         self.assertIn("מי מחכה לי ולא להפך", prompt)
+        self.assertIn("ה-Next Action הנוכחי הוא מקור האמת", prompt)
+        self.assertIn("רשימת ניקוי נתונים/בירור סטטוס", prompt)
+        self.assertIn("העדיפי להציג את התאריך המדויק", prompt)
         self.assertIn('name="The View"', prompt)
         self.assertIn('לעולם לא עם name="פטריק"', prompt)
         self.assertIn("עדכני Last Communication לתאריך היום", prompt)
