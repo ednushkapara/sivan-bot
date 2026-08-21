@@ -275,6 +275,7 @@ class CampaignCrmTests(unittest.TestCase):
         self.assertIn("העדיפי להציג את התאריך המדויק", prompt)
         self.assertIn("רצון בפיילוט ללא תאריך אינו Pilot Scheduled", prompt)
         self.assertIn("עיר או קטגוריה משותפת לבדן אינן כפילות", prompt)
+        self.assertIn("החזירי טיוטה שימושית מיד", prompt)
         self.assertIn('name="The View"', prompt)
         self.assertIn('לעולם לא עם name="פטריק"', prompt)
         self.assertIn("עדכני Last Communication לתאריך היום", prompt)
