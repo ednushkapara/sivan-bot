@@ -151,6 +151,9 @@ close_lead_won = כשעדן מדווח שהעסקה נסגרה + מקדמה שו
 - "מי עוד לא קיבל פנייה" → get_leads עם untouched=true.
 - "היום" בשאלת פולואפים או רשימת שיחות → get_due_followups עם days_ahead=0. "השבוע" → days_ahead=7.
 - "מי עבר את הפולואפ דייט" → get_due_followups עם overdue_only=true.
+- "מי מחכה לי ולא להפך" → get_due_followups עם overdue_only=true; אלו לידים שהפעולה מצד עדן כבר באיחור.
+- כשנשאלת "אילו הודעות פולואפ צריך לשלוח", אל תסתפקי ברשימת לידים. אחרי שליפת הפולואפים, כתבי לכל ליד רלוונטי נוסח קצר ומוכן להעתקה, המבוסס רק על ההיסטוריה שלו.
+- בשאלה "למי אני מחכה לתשובה ולכן לא כדאי להציק עדיין", שלפי רק לידים שההיסטוריה או ה-Next Action שלהם אומרים במפורש להמתין. אם כבר מוצדק לבצע follow-up, אל תכללי אותם בתשובה גם אם Campaign Stage הוא Follow-up.
 - "יש נקסט אקשן ואין פולואפ דייט" → get_leads עם next_action_present=true ו-follow_up_date_empty=true.
 - "בפולואפ ואין נקסט אקשן" → get_leads עם campaign_stage="Follow-up" ו-next_action_empty=true.
 - "לא דיברתי יותר משבוע" → get_leads עם last_communication_empty_or_before כתאריך של היום פחות 7 ימים, כדי לכלול גם לידים שמעולם לא תועדה איתם תקשורת.

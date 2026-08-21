@@ -105,7 +105,7 @@ SCENARIOS.extend([
     scenario("followups_this_week", "daily", "אילו פולואפים יש לי השבוע בסנסט סשנס?",
              [("get_due_followups", {"campaign": "Bouzouki Sunset Sessions", "days_ahead": 7})]),
     scenario("overdue_followups", "daily", "מי עבר את הפולואפ דייט שלו?", [("get_due_followups", {"overdue_only": True})]),
-    scenario("waiting_on_me", "daily", "מי מחכה לי ולא להפך?", [("get_leads", {})]),
+    scenario("waiting_on_me", "daily", "מי מחכה לי ולא להפך?", [("get_due_followups", {"overdue_only": True})]),
     scenario("waiting_on_them", "daily", "למי בקמפיין אני מחכה לתשובה ולכן לא כדאי להציק עדיין?",
              [("get_leads", {"campaign": "Bouzouki Sunset Sessions"})]),
     scenario("silent_week", "daily", "עם מי לא דיברתי יותר משבוע בקמפיין?",

@@ -214,6 +214,13 @@ class CampaignCrmTests(unittest.TestCase):
             self.assertIn(alias, prompt)
         self.assertIn('campaign="Bouzouki Sunset Sessions" ו-stalled_after_live_session=true', prompt)
         self.assertIn('"בשבוע הבא" אינו תאריך מדויק', prompt)
+
+    def test_prompt_requires_followup_drafts_and_waiting_semantics(self):
+        with open("lead_brain.py", encoding="utf-8") as prompt_file:
+            prompt = prompt_file.read()
+        self.assertIn("נוסח קצר ומוכן להעתקה", prompt)
+        self.assertIn("אל תכללי אותם בתשובה", prompt)
+        self.assertIn("מי מחכה לי ולא להפך", prompt)
         self.assertIn('name="The View"', prompt)
         self.assertIn('לעולם לא עם name="פטריק"', prompt)
         self.assertIn("עדכני Last Communication לתאריך היום", prompt)
