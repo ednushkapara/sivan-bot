@@ -99,6 +99,9 @@ def _normalize_lead_name(value: str) -> str:
 
 LEAD_NAME_ALIASES = {
     "דה וויו": "the view",
+    "daniel מכמורת": "michmoret beach",
+    "דניאל ממכמורת": "michmoret beach",
+    "דניאל": "daniel",
 }
 
 
@@ -223,6 +226,7 @@ def get_leads(
     to_date: str = None,
     campaign: str = None,
     campaign_stage: str = None,
+    campaign_stage_empty: bool = False,
     lead_temperature: str = None,
     live_session_sent: bool = None,
     stalled_after_live_session: bool = False,
@@ -250,6 +254,8 @@ def get_leads(
         filters.append({"property": "Campaign", "multi_select": {"contains": campaign}})
     if campaign_stage:
         filters.append({"property": "Campaign Stage", "select": {"equals": campaign_stage}})
+    if campaign_stage_empty:
+        filters.append({"property": "Campaign Stage", "select": {"is_empty": True}})
     if lead_temperature:
         filters.append({"property": "Lead Temperature", "select": {"equals": lead_temperature}})
     if live_session_sent is not None:
@@ -299,6 +305,7 @@ def get_lead_by_name(name: str) -> dict | None:
     needle = _normalize_lead_name(name)
     needle = LEAD_NAME_ALIASES.get(needle, needle)
     candidates = []
+    contact_candidates = []
     scored = []
     for page in pages:
         title_list = page["properties"].get("Name", {}).get("title", [])
@@ -308,11 +315,20 @@ def get_lead_by_name(name: str) -> dict | None:
             return _extract_lead(page)
         if needle and (needle in hay or hay in needle):
             candidates.append(page)
+        contact = _normalize_lead_name(
+            _get_plain_text(page["properties"].get("Contact Name", {}))
+        )
+        if needle and contact and (needle == contact or needle == contact.split()[0]):
+            contact_candidates.append(page)
         score = SequenceMatcher(None, needle, hay).ratio()
         scored.append((score, page))
     if len(candidates) == 1:
         return _extract_lead(candidates[0])
     if len(candidates) > 1:
+        return None
+    if len(contact_candidates) == 1:
+        return _extract_lead(contact_candidates[0])
+    if len(contact_candidates) > 1:
         return None
     scored.sort(key=lambda item: item[0], reverse=True)
     if scored and scored[0][0] >= 0.88:

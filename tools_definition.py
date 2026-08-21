@@ -73,6 +73,7 @@ TOOL_DEFINITIONS = [
                     "type": "string",
                     "enum": ["Not Contacted", "Contacted", "Live Session Sent", "Follow-up", "Interested", "Pilot Proposed", "Pilot Scheduled", "Residency Negotiation", "Won", "Lost / Not Now", "no respond"]
                 },
+                "campaign_stage_empty": {"type": "boolean", "description": "רק לידים שחסר להם קמפיין סטייג׳"},
                 "next_action": {"type": "string", "description": "הפעולה הבאה המדויקת"},
                 "live_session_sent": {"type": "boolean", "description": "האם נשלח ה-Live Session"}
             },

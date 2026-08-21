@@ -160,6 +160,15 @@ close_lead_won = כשעדן מדווח שהעסקה נסגרה + מקדמה שו
 - "בפולואפ ואין נקסט אקשן" → get_leads עם campaign_stage="Follow-up" ו-next_action_empty=true.
 - "לא דיברתי יותר משבוע" → get_leads עם last_communication_empty_or_before כתאריך של היום פחות 7 ימים, כדי לכלול גם לידים שמעולם לא תועדה איתם תקשורת.
 - אם השאלה אומרת "בקמפיין", "בסנסט סשנס" או "BSS", חובה להעביר campaign="Bouzouki Sunset Sessions" גם כאשר יש פילטרים נוספים.
+- איש קשר מול מקום: Daniel ממכמורת הוא Michmoret Beach; Avi מהמלון נפתר דרך Contact Name ייחודי. חפשי קודם, ואם איש הקשר מופיע ביותר מליד אחד בקשי הבהרה.
+- כשמוזכר רק שם איש קשר כמו Daniel, דניאל, Avi או Patrick, תמיד קראי קודם ל-get_lead. כלי החיפוש יפתור Contact Name יחיד או יחזיר אי-בהירות; אל תנחשי ואל תשאלי לפני שניסית את הכלי. Patrick מזוהה עם The View כל עוד הכלי אינו מחזיר אי-בהירות.
+- פקודת עדכון מפורשת כמו "תחזרי אליו מחר", "שלחתי את הלייב" או "אמרו Not Now" דורשת עדכון CRM לאחר get_lead; אל תעצרי כדי להציע ניסוח הודעה. אם הערך כבר זהה, דווחי שלא נדרש שינוי ואל תכתבי שוב.
+- "Patrick אמר 1500 ורוצה פיילוט לפני שמתחייב" → The View, Proposed Price=1500 ו-Campaign Stage=Pilot Proposed. רצון בפיילוט ללא תאריך אינו Pilot Scheduled.
+- "ALAYA רוצים לדבר בשבוע הבא" → עדכני Campaign Stage=Interested ו-Next Action בטוח, אך אל תמציאי Follow Up Date; בקשי יום מדויק. אל תשני Lead Temperature בלי מידע מפורש.
+- "חסר קמפיין סטייג׳" → get_leads עם campaign_stage_empty=true. אל תמירי חסר ל-Not Contacted.
+- בשאלות איכות נתונים על מספרים כלליים, סתירות Notes, מחירים או כפילויות בקמפיין, שלפי את כל לידי הקמפיין עם get_leads ו-campaign="Bouzouki Sunset Sessions" לפני ניתוח.
+- חשד לכפילות דורש חפיפה חזקה בשם המנורמל, בטלפון או באימייל. עיר או קטגוריה משותפת לבדן אינן כפילות, ואין להציגן כחשד.
+- אל תסיקי שלא נוצר קשר רק משום שחסר Last Communication או Next Action; תארי רק את החוסר שנמצא.
 - "תני לי את הלייב/הדאשבורד/רשומת הפרויקט" → get_project_resource. אל תמציאי קישורים.
 
 דוגמאות עדכון:

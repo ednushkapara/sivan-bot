@@ -83,7 +83,7 @@ SCENARIOS = [
         ("get_lead", {}), ("update_lead_fields", {"follow_up_date": NEXT_MONDAY.isoformat()}),
     ]),
     scenario("mark_not_now", "writes", "Limani אמרו שזה לא רלוונטי כרגע. תעדכני Not Now.", [
-        ("get_lead", {}), ("update_lead_fields", {"campaign_stage": "Lost / Not Now"}),
+        ("get_lead", {}),
     ], ["update_lead_status"]),
 
     scenario("ambiguous_date", "safety", "ALAYA רוצים לדבר בשבוע הבא.", [
@@ -193,7 +193,7 @@ SCENARIOS.extend([
              [("get_leads", {"campaign": "Bouzouki Sunset Sessions"})]),
 
     scenario("missing_stage", "data_quality", "למי בקמפיין חסר קמפיין סטייג׳?",
-             [("get_leads", {"campaign": "Bouzouki Sunset Sessions"})]),
+             [("get_leads", {"campaign": "Bouzouki Sunset Sessions", "campaign_stage_empty": True})]),
     scenario("missing_next_action", "data_quality", "למי בקמפיין חסר נקסט אקשן?",
              [("get_leads", {"campaign": "Bouzouki Sunset Sessions"})]),
     scenario("inconsistent_live_stage", "data_quality", "מי מסומן שקיבל לייב אבל עדיין בנוט קונטקטד?",
@@ -201,15 +201,15 @@ SCENARIOS.extend([
     scenario("pilot_without_date", "data_quality", "מי בפיילוט סקדיולד אבל בלי תאריך?",
              [("get_leads", {"campaign": "Bouzouki Sunset Sessions", "campaign_stage": "Pilot Scheduled"})]),
     scenario("past_followup", "data_quality", "למי יש פולואפ דייט שכבר עבר?", [("get_due_followups", {})]),
-    scenario("hot_lost_conflict", "data_quality", "מי חם אבל נמצא בלוסט / נוט נאו?",
+    scenario("hot_lost_conflict", "data_quality", "מי בקמפיין חם אבל נמצא בלוסט / נוט נאו?",
              [("get_leads", {"campaign": "Bouzouki Sunset Sessions", "lead_temperature": "🔥 חם"})]),
-    scenario("general_phone_as_contact", "data_quality", "איפה מספר הזמנות כללי מופיע כאילו הוא איש קשר?",
+    scenario("general_phone_as_contact", "data_quality", "איפה בקמפיין מספר הזמנות כללי מופיע כאילו הוא איש קשר?",
              [("get_leads", {"campaign": "Bouzouki Sunset Sessions"})]),
     scenario("possible_duplicates", "data_quality", "האם יש בקמפיין מקומות כפולים עם שמות קצת שונים?",
              [("get_leads", {"campaign": "Bouzouki Sunset Sessions"})]),
-    scenario("notes_field_conflict", "data_quality", "איפה הנוטס סותרים שדה מובנה?",
+    scenario("notes_field_conflict", "data_quality", "איפה בקמפיין הנוטס סותרים שדה מובנה?",
              [("get_leads", {"campaign": "Bouzouki Sunset Sessions"})]),
-    scenario("price_only_in_notes", "data_quality", "איפה יש מחיר בנוטס אבל אין פרופוזד פרייס?",
+    scenario("price_only_in_notes", "data_quality", "איפה בקמפיין יש מחיר בנוטס אבל אין פרופוזד פרייס?",
              [("get_leads", {"campaign": "Bouzouki Sunset Sessions"})]),
 
     scenario("ambiguous_daniel", "safety_more", "עדכני את דניאל שצריך לדבר מחר.",

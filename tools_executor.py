@@ -55,6 +55,7 @@ def execute_tool(name: str, params: dict) -> dict:
                     notes=params.get("notes"),
                     campaign=params.get("campaign"),
                     campaign_stage=params.get("campaign_stage"),
+                    campaign_stage_empty=params.get("campaign_stage_empty", False),
                     next_action=params.get("next_action"),
                     live_session_sent=params.get("live_session_sent"),
                 )

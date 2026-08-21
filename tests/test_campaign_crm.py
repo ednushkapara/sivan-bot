@@ -15,13 +15,14 @@ import tools_executor
 from tools_definition import TOOL_DEFINITIONS
 
 
-def lead_page(page_id, name, *, campaign=None, stage=None, sent=False, notes=""):
+def lead_page(page_id, name, *, campaign=None, stage=None, sent=False, notes="", contact_name=""):
     properties = {
         "Name": {"title": [{"plain_text": name}]},
         "Campaign": {"multi_select": [{"name": c} for c in (campaign or [])]},
         "Campaign Stage": {"select": {"name": stage} if stage else None},
         "Lead Temperature": {"select": None},
         "Next Action": {"rich_text": []},
+        "Contact Name": {"rich_text": [{"plain_text": contact_name}] if contact_name else []},
         "Live Session Sent": {"checkbox": sent},
         "Notes": {"rich_text": [{"plain_text": notes}] if notes else []},
     }
@@ -92,6 +93,31 @@ class CampaignCrmTests(unittest.TestCase):
         with patch.object(notion_leads, "_get_client", return_value=notion):
             self.assertEqual(notion_leads.get_lead_by_name("the view")["id"], "view-1")
             self.assertEqual(notion_leads.get_lead_by_name("דה וויו")["id"], "view-1")
+
+    def test_unique_contact_and_michmoret_alias_resolve_to_venue(self):
+        notion = Mock()
+        notion.databases.query.return_value = {
+            "results": [
+                lead_page("mich-1", "Michmoret Beach", contact_name="Daniel"),
+                lead_page("garden-1", "Garden Hotel", contact_name="Avi"),
+            ],
+            "has_more": False,
+        }
+        with patch.object(notion_leads, "_get_client", return_value=notion):
+            self.assertEqual(notion_leads.get_lead_by_name("Daniel מכמורת")["id"], "mich-1")
+            self.assertEqual(notion_leads.get_lead_by_name("Avi")["id"], "garden-1")
+
+    def test_ambiguous_contact_name_does_not_resolve(self):
+        notion = Mock()
+        notion.databases.query.return_value = {
+            "results": [
+                lead_page("one", "Venue One", contact_name="Daniel"),
+                lead_page("two", "Venue Two", contact_name="Daniel"),
+            ],
+            "has_more": False,
+        }
+        with patch.object(notion_leads, "_get_client", return_value=notion):
+            self.assertIsNone(notion_leads.get_lead_by_name("Daniel"))
 
     def test_project_resources_are_verified(self):
         item = campaign_resources.get_project_resource("live_session")
@@ -169,6 +195,18 @@ class CampaignCrmTests(unittest.TestCase):
             {"property": "Next Action", "rich_text": {"contains": "להמתין"}}, filters
         )
 
+    def test_missing_campaign_stage_filter_is_applied_at_database_level(self):
+        notion = Mock()
+        notion.databases.query.return_value = {"results": [], "has_more": False}
+        with patch.object(notion_leads, "_get_client", return_value=notion):
+            notion_leads.get_leads(
+                campaign="Bouzouki Sunset Sessions", campaign_stage_empty=True
+            )
+        filters = notion.databases.query.call_args.kwargs["filter"]["and"]
+        self.assertIn(
+            {"property": "Campaign Stage", "select": {"is_empty": True}}, filters
+        )
+
     def test_hot_and_stalled_prompts_map_to_filters(self):
         with patch.object(notion_leads, "get_leads", return_value=[]) as query:
             tools_executor.execute_tool("get_leads", {
@@ -235,6 +273,8 @@ class CampaignCrmTests(unittest.TestCase):
         self.assertIn('next_action_contains="להמתין"', prompt)
         self.assertIn("רשימת ניקוי נתונים/בירור סטטוס", prompt)
         self.assertIn("העדיפי להציג את התאריך המדויק", prompt)
+        self.assertIn("רצון בפיילוט ללא תאריך אינו Pilot Scheduled", prompt)
+        self.assertIn("עיר או קטגוריה משותפת לבדן אינן כפילות", prompt)
         self.assertIn('name="The View"', prompt)
         self.assertIn('לעולם לא עם name="פטריק"', prompt)
         self.assertIn("עדכני Last Communication לתאריך היום", prompt)
