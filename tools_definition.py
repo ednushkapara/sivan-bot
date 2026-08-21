@@ -63,7 +63,19 @@ TOOL_DEFINITIONS = [
                 "notes": {
                     "type": "string",
                     "description": "הערות ראשוניות"
-                }
+                },
+                "campaign": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "שמות הקמפיינים שאליהם הליד שייך"
+                },
+                "campaign_stage": {
+                    "type": "string",
+                    "enum": ["Not Contacted", "Contacted", "Live Session Sent", "Follow-up", "Interested", "Pilot Proposed", "Pilot Scheduled", "Residency Negotiation", "Won", "Lost / Not Now", "no respond"]
+                },
+                "campaign_stage_empty": {"type": "boolean", "description": "רק לידים שחסר להם קמפיין סטייג׳"},
+                "next_action": {"type": "string", "description": "הפעולה הבאה המדויקת"},
+                "live_session_sent": {"type": "boolean", "description": "האם נשלח ה-Live Session"}
             },
             "required": ["name", "event_type"]
         }
@@ -95,9 +107,24 @@ TOOL_DEFINITIONS = [
                     "type": "string",
                     "description": "עד תאריך אירוע (YYYY-MM-DD)"
                 },
+                "campaign": {"type": "string", "description": "סינון לפי שם קמפיין"},
+                "campaign_stage": {
+                    "type": "string",
+                    "enum": ["Not Contacted", "Contacted", "Live Session Sent", "Follow-up", "Interested", "Pilot Proposed", "Pilot Scheduled", "Residency Negotiation", "Won", "Lost / Not Now", "no respond"]
+                },
+                "lead_temperature": {"type": "string", "description": "סינון לפי טמפרטורת ליד"},
+                "live_session_sent": {"type": "boolean", "description": "סינון לפי שליחת Live Session"},
+                "stalled_after_live_session": {"type": "boolean", "description": "רק לידים שקיבלו Live Session ועדיין לא התקדמו"},
+                "untouched": {"type": "boolean", "description": "רק לידים שטרם נוצר איתם קשר"},
+                "next_action_present": {"type": "boolean", "description": "רק לידים שיש להם נקסט אקשן"},
+                "next_action_empty": {"type": "boolean", "description": "רק לידים שחסר להם נקסט אקשן"},
+                "next_action_contains": {"type": "string", "description": "רק לידים שהנקסט אקשן שלהם מכיל את הטקסט הנתון"},
+                "follow_up_date_empty": {"type": "boolean", "description": "רק לידים שחסר להם פולואפ דייט"},
+                "last_communication_before": {"type": "string", "description": "תקשורת אחרונה לפני תאריך YYYY-MM-DD"},
+                "last_communication_empty_or_before": {"type": "string", "description": "תקשורת אחרונה לפני YYYY-MM-DD, כולל לידים שאין להם תאריך תקשורת"},
                 "limit": {
                     "type": "integer",
-                    "description": "מקסימום תוצאות (ברירת מחדל: 20)"
+                    "description": "מקסימום תוצאות (ברירת מחדל: 100)"
                 }
             },
             "required": []
@@ -208,6 +235,17 @@ TOOL_DEFINITIONS = [
                     "type": "string",
                     "description": "טמפרטורת הליד — אחד מ: 🔥 חם | 🌡️ פושר | ❄️ קר"
                 },
+                "campaign": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "רשימת קמפיינים מלאה (מחליפה את הקיים)"
+                },
+                "campaign_stage": {
+                    "type": "string",
+                    "enum": ["Not Contacted", "Contacted", "Live Session Sent", "Follow-up", "Interested", "Pilot Proposed", "Pilot Scheduled", "Residency Negotiation", "Won", "Lost / Not Now", "no respond"]
+                },
+                "next_action": {"type": "string", "description": "הפעולה הבאה המדויקת"},
+                "live_session_sent": {"type": "boolean", "description": "האם נשלח ה-Live Session"},
                 "notes": {
                     "type": "string",
                     "description": "הערה להוספה לרשומת הלקוח (מתווספת לקיים)"
@@ -247,7 +285,9 @@ TOOL_DEFINITIONS = [
         ),
         "input_schema": {
             "type": "object",
-            "properties": {},
+            "properties": {
+                "campaign": {"type": "string", "description": "סיכום לפי Campaign Stage עבור הקמפיין"}
+            },
             "required": []
         }
     },
@@ -265,7 +305,26 @@ TOOL_DEFINITIONS = [
                 "days_ahead": {
                     "type": "integer",
                     "description": "כמה ימים קדימה לבדוק (ברירת מחדל: 3)"
-                }
+                },
+                "campaign": {"type": "string", "description": "סינון פולואפים לפי קמפיין"}
+                ,"overdue_only": {"type": "boolean", "description": "רק פולואפים שתאריכם עבר; לא כולל היום"}
+            },
+            "required": []
+        }
+    },
+
+    {
+        "name": "get_project_resource",
+        "description": "מחזירה קישור מאומת למשאבי Bouzouki Sunset Sessions: לייב סשן, דאשבורד או רשומת הפרויקט.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "resource": {
+                    "type": "string",
+                    "enum": ["all", "live_session", "dashboard", "project_record"],
+                    "description": "המשאב המבוקש"
+                },
+                "campaign": {"type": "string", "description": "שם הקמפיין; ברירת מחדל Bouzouki Sunset Sessions"}
             },
             "required": []
         }

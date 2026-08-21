@@ -53,6 +53,11 @@ def execute_tool(name: str, params: dict) -> dict:
                     location=params.get("location"),
                     source=params.get("source"),
                     notes=params.get("notes"),
+                    campaign=params.get("campaign"),
+                    campaign_stage=params.get("campaign_stage"),
+                    campaign_stage_empty=params.get("campaign_stage_empty", False),
+                    next_action=params.get("next_action"),
+                    live_session_sent=params.get("live_session_sent"),
                 )
                 return {
                     "success": True,
@@ -66,7 +71,19 @@ def execute_tool(name: str, params: dict) -> dict:
                     event_type=params.get("event_type"),
                     from_date=params.get("from_date"),
                     to_date=params.get("to_date"),
-                    limit=params.get("limit", 20),
+                    campaign=params.get("campaign"),
+                    campaign_stage=params.get("campaign_stage"),
+                    lead_temperature=params.get("lead_temperature"),
+                    live_session_sent=params.get("live_session_sent"),
+                    stalled_after_live_session=params.get("stalled_after_live_session", False),
+                    untouched=params.get("untouched", False),
+                    next_action_present=params.get("next_action_present", False),
+                    next_action_empty=params.get("next_action_empty", False),
+                    next_action_contains=params.get("next_action_contains"),
+                    follow_up_date_empty=params.get("follow_up_date_empty", False),
+                    last_communication_before=params.get("last_communication_before"),
+                    last_communication_empty_or_before=params.get("last_communication_empty_or_before"),
+                    limit=params.get("limit", 100),
                 )
                 return {"leads": leads, "count": len(leads)}
 
@@ -110,6 +127,10 @@ def execute_tool(name: str, params: dict) -> dict:
                     performance_style=params.get("performance_style"),
                     music_style=params.get("music_style"),
                     lead_temperature=params.get("lead_temperature"),
+                    campaign=params.get("campaign"),
+                    campaign_stage=params.get("campaign_stage"),
+                    next_action=params.get("next_action"),
+                    live_session_sent=params.get("live_session_sent"),
                     notes=params.get("notes"),
                 )
                 return {
@@ -130,12 +151,23 @@ def execute_tool(name: str, params: dict) -> dict:
                 }
 
             case "get_pipeline_summary":
-                summary = get_pipeline_summary()
+                summary = get_pipeline_summary(campaign=params.get("campaign"))
                 return {"summary": summary}
 
             case "get_due_followups":
-                leads = get_due_followups(days_ahead=params.get("days_ahead", 3))
+                leads = get_due_followups(
+                    days_ahead=params.get("days_ahead", 3),
+                    campaign=params.get("campaign"),
+                    overdue_only=params.get("overdue_only", False),
+                )
                 return {"leads": leads, "count": len(leads)}
+
+            case "get_project_resource":
+                from campaign_resources import get_project_resource
+                return get_project_resource(
+                    resource=params.get("resource", "all"),
+                    campaign=params.get("campaign", "Bouzouki Sunset Sessions"),
+                )
 
             case "log_music_event":
                 from notion_leads import create_music_event
